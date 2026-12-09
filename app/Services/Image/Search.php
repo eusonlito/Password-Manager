@@ -34,7 +34,7 @@ class Search
      */
     protected function curl(): string
     {
-        return (new Curl())
+        return app(Curl::class)
             ->setUrl('https://www.google.com/search')
             ->setQuery($this->curlQuery())
             ->setLog(true)

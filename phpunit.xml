@@ -27,6 +27,7 @@
   </testsuites>
   <php>
     <server name="APP_DEBUG" value="0"/>
+    <server name="APP_KEY" value="base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=" force="true"/>
     <server name="APP_ENV" value="testing"/>
     <server name="APP_LOCALE" value="es"/>
     <server name="AUTH_API_SECRET_ENABLED" value="true"/>

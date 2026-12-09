@@ -29,12 +29,16 @@ Este proyecto dispone de una extensión para Google Chrome que puedes descargar 
 
 ### Requisitos
 
+Esta rama conserva Laravel 10.50.5 para instalaciones con PHP 8.1. Ambos han finalizado su soporte de seguridad. Para nuevas instalaciones utiliza `master` con PHP 8.5.
+
+El 9 de diciembre de 2026, `php8.1 ./composer audit --locked` notificó 27 avisos en `laravel/framework`, tres de gravedad alta. El lock se resolvió con una excepción puntual. Composer mantiene su política de bloqueo para futuras actualizaciones. [Packagist](https://packagist.org/packages/laravel/framework/advisories)
+
 - Apache2 (nginx no soporta autenticación con certificado limitado a ciertas rutas)
-- PHP 8.1 o superior (php-curl php-imagick php-mbstring php-mysql php-zip)
+- PHP 8.1.x (php-curl php-imagick php-mbstring php-mysql php-zip)
 - MySQL 8.0
 - ImageMagick
 
-Si la versión por defecto de tu servidor es inferior a PHP 8.1 siempre debes usar el prefijo de versión, tanto para `composer` como para `artisan`, por ejemplo:
+Si la versión por defecto de tu servidor es distinta de PHP 8.1 siempre debes usar el prefijo de versión, tanto para `composer` como para `artisan`, por ejemplo:
 
 ```bash
 php8.1 ./composer install --no-dev --optimize-autoloader --classmap-authoritative --ansi
@@ -51,7 +55,7 @@ php8.1 artisan key:generate
 2. Clonamos el repositorio.
 
 ```bash
-git clone https://github.com/eusonlito/Password-Manager.git
+git clone --branch 8.1 https://github.com/eusonlito/Password-Manager.git
 ```
 
 3. Copia el fichero `.env.example` como `.env` y rellena las variables necesarias.
@@ -117,7 +121,7 @@ Actualmente debería ser usado únicamente para testing (no soporta autenticaci�
 1. Clonamos el repositorio.
 
 ```bash
-git clone https://github.com/eusonlito/Password-Manager.git
+git clone --branch 8.1 https://github.com/eusonlito/Password-Manager.git
 ```
 
 2. [OPCIONAL] Copia el fichero `docker/.env.example` en `.env` y configura tus propios ajustes
@@ -155,6 +159,8 @@ cp docker/docker-compose.yml.example docker/docker-compose.yml
 8. Recuerda añadir un servidor web (apache2, nginx, etc...) como proxy para añadir funcionalidades como SSL.
 
 #### Actualización
+
+Antes de reconstruir una instalación existente, conserva el fichero `.env` y su `APP_KEY`. Añade el volumen de solo lectura `../.env:/app/.env:ro` al servicio de la aplicación en tu Compose local. Antes de recrear el contenedor antiguo, guarda una copia de sus adjuntos con `docker cp passwordmanager-app:/app/storage/app/private/. ./storage/app/private/` si tiene adjuntos. Crea antes el directorio de destino y añade también el volumen `../storage/app/private:/app/storage/app/private`. Para pasar de MariaDB 10.4 a 10.11, haz una copia lógica de la base de datos y prueba su restauración en un volumen nuevo antes de sustituir el anterior.
 
 1. Actualizamos el código del proyecto
 
