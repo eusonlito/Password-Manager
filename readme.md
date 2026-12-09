@@ -31,7 +31,7 @@ This project has an extension for Google Chrome that you can download at https:/
 
 | Branch | PHP | Laravel | Use |
 | --- | --- | --- | --- |
-| `master` | 8.5.x | 13.46.0 | New installations |
+| `master` | 8.5.x | 13.x | New installations |
 | [`8.1`](https://github.com/eusonlito/Password-Manager/tree/8.1) | 8.1.x | 10.50.5 | Existing installations only. PHP 8.1 and Laravel 10 are out of security support. |
 
 - Apache2 (nginx does not support authentication with certificate limited to certain routes)
@@ -113,7 +113,9 @@ php artisan user:create --email=user@domain.com --name=Admin --password=StrongPa
 
 #### Upgrade
 
-The platform update can be done easily with the `composer deploy` command executed by the user who manages that project (usually` www-data`).
+Before upgrading across major versions (for example from `2.0` / PHP 8.1 to `3.0` / PHP 8.5), back up your database, `storage/app/private`, and `.env` (preserving `APP_KEY`), and ensure PHP 8.5 with its required extensions is installed.
+
+The platform update can be done with the `composer deploy` command executed by the user who manages that project (usually `www-data`). If the system default `php` binary is not PHP 8.5, prefix the command with `php8.5` (for example `php8.5 ./composer deploy`).
 
 ### Docker Installation
 
@@ -125,7 +127,7 @@ Currently only for testing (no certificate support).
 git clone https://github.com/eusonlito/Password-Manager.git
 ```
 
-2. [OPTIONAL] Copy file `docker/.env.example` to `.env` and configure your own settings
+2. [OPTIONAL] Copy file `docker/.env.example` to `.env` and configure your own settings (set a unique `APP_KEY`, for example `base64:$(openssl rand -base64 32)`, and keep the file readable by container UID/GID 33 `www-data`, e.g. `sudo chgrp 33 .env && sudo chmod 640 .env`). If you skip this step on a clean installation, `./docker/build.sh` creates `.env` and generates a unique `APP_KEY` automatically.
 
 ```bash
 cp docker/.env.example .env
@@ -161,7 +163,22 @@ cp docker/docker-compose.yml.example docker/docker-compose.yml
 
 #### Upgrade
 
-Before rebuilding an existing installation, keep the current `.env` and its `APP_KEY`. Add the read-only volume `../.env:/app/.env:ro` to the app service in your local Compose file. If the old container holds attachments, create the destination directory and copy them out with `docker cp passwordmanager-app:/app/storage/app/private/. ./storage/app/private/` before recreating it. Add the volume `../storage/app/private:/app/storage/app/private` as well. To upgrade MariaDB 10.4 to 10.11, make a logical backup and test restoring it into a new volume before replacing the old one.
+Before rebuilding an existing installation, back up the database, `storage/app/private`, and `.env` (preserving your `APP_KEY`). Add the read-only volume `../.env:/app/.env:ro` and the attachments volume `../storage/app/private:/app/storage/app/private` to the app service in your local Compose file, and ensure `.env` on the host is readable by container `www-data` (UID/GID 33, e.g. `sudo chgrp 33 .env && sudo chmod 640 .env`).
+
+If the previous container holds attachments inside its filesystem, create `./storage/app/private` and copy them out before recreating it:
+
+* Upgrading from `2.0` (container `passwordmanager`): `docker cp passwordmanager:/var/www/passwordmanager/storage/app/private/. ./storage/app/private/`
+* Upgrading from pre-`3.0` Compose (container `passwordmanager-app`): `docker cp passwordmanager-app:/app/storage/app/private/. ./storage/app/private/`
+
+To upgrade MariaDB 10.4 to 10.11, make a logical dump and test restoring it into a new volume before replacing the old one.
+
+If your existing installation was created with the old public template `APP_KEY`, startup will stop to protect your data. To rotate safely to a unique key:
+
+1. Back up the database, `storage/app/private`, and `.env`.
+2. Set `APP_PREVIOUS_KEYS` in `.env` to the old key and set `APP_KEY` to a newly generated random key (`base64:$(openssl rand -base64 32)`).
+3. Start the containers and verify decryption with `docker exec -it passwordmanager-app su -s /bin/bash -c 'php artisan maintenance:encryption:reencrypt --dry-run' www-data`.
+4. Re-encrypt all credentials and attachments with `docker exec -it passwordmanager-app su -s /bin/bash -c 'php artisan maintenance:encryption:reencrypt' www-data`.
+5. Remove `APP_PREVIOUS_KEYS` from `.env` and restart the containers.
 
 1. Update the project source
 
@@ -218,7 +235,7 @@ php artisan user:create {--email=} {--name=} {--password=} {--admin} {--readonly
 User update:
 
 ```bash
-php artisan user:update {--id=} {--email=} {--name=} {--password=} {--certificate=} {--tfa_enabled=} {--admin=} {- readonly=} {--enabled=} {--teams=}
+php artisan user:update {--id=} {--email=} {--name=} {--password=} {--certificate=} {--tfa_enabled=} {--admin=} {--readonly=} {--enabled=} {--teams=}
 ```
 
 ### Help!
@@ -227,7 +244,7 @@ I need help to improve english translations on this project.
 
 Default locale files are located in [`resources/lang/es`](resources/lang/es) and should be translated into [`resources/lang/en`](resources/lang/en).
 
-Also, I need to translate the [English Readme](readme.en.md).
+Also, I need to improve the [English Readme](readme.md).
 
 Thanks!
 

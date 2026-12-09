@@ -23,4 +23,5 @@
 .php-cs-fixer.cache
 
 *.sh
+!docker/env.sh
 !docker/init.sh

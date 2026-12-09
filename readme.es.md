@@ -31,7 +31,7 @@ Este proyecto dispone de una extensión para Google Chrome que puedes descargar 
 
 | Rama | PHP | Laravel | Uso |
 | --- | --- | --- | --- |
-| `master` | 8.5.x | 13.46.0 | Instalaciones nuevas |
+| `master` | 8.5.x | 13.x | Instalaciones nuevas |
 | [`8.1`](https://github.com/eusonlito/Password-Manager/tree/8.1) | 8.1.x | 10.50.5 | Solo instalaciones existentes. PHP 8.1 y Laravel 10 ya no reciben actualizaciones de seguridad. |
 
 - Apache2 (nginx no soporta autenticación con certificado limitado a ciertas rutas)
@@ -113,7 +113,9 @@ php artisan user:create --email=user@domain.com --name=Admin --password=StrongPa
 
 #### Actualización
 
-La actualización de la plataforma se puede realizar de manera sencilla con el comando `composer deploy` ejecutado por el usuario que gestiona ese projecto (normalmente `www-data`).
+Antes de actualizar entre versiones mayores (por ejemplo de `2.0` / PHP 8.1 a `3.0` / PHP 8.5), haz copia de seguridad de la base de datos, de `storage/app/private` y de `.env` (conservando `APP_KEY`), y asegúrate de tener instalado PHP 8.5 con las extensiones requeridas.
+
+La actualización de la plataforma se puede realizar con el comando `composer deploy` ejecutado por el usuario que gestiona el proyecto (normalmente `www-data`). Si el binario `php` por defecto no es PHP 8.5, antepón `php8.5` (por ejemplo `php8.5 ./composer deploy`).
 
 ### Instalación vía Docker
 
@@ -125,7 +127,7 @@ Actualmente debería ser usado únicamente para testing (no soporta autenticaci�
 git clone https://github.com/eusonlito/Password-Manager.git
 ```
 
-2. [OPCIONAL] Copia el fichero `docker/.env.example` en `.env` y configura tus propios ajustes
+2. [OPCIONAL] Copia el fichero `docker/.env.example` en `.env` y configura tus propios ajustes (define una `APP_KEY` única, por ejemplo `base64:$(openssl rand -base64 32)`, y asegúrate de que sea legible por el UID/GID 33 `www-data` del contenedor, p. ej. `sudo chgrp 33 .env && sudo chmod 640 .env`). Si omites este paso en una instalación limpia, `./docker/build.sh` crea `.env` y genera automáticamente una `APP_KEY` única.
 
 ```bash
 cp docker/.env.example .env
@@ -161,7 +163,22 @@ cp docker/docker-compose.yml.example docker/docker-compose.yml
 
 #### Actualización
 
-Antes de reconstruir una instalación existente, conserva el fichero `.env` y su `APP_KEY`. Añade el volumen de solo lectura `../.env:/app/.env:ro` al servicio de la aplicación en tu Compose local. Antes de recrear el contenedor antiguo, guarda una copia de sus adjuntos con `docker cp passwordmanager-app:/app/storage/app/private/. ./storage/app/private/` si tiene adjuntos. Crea antes el directorio de destino y añade también el volumen `../storage/app/private:/app/storage/app/private`. Para pasar de MariaDB 10.4 a 10.11, haz una copia lógica de la base de datos y prueba su restauración en un volumen nuevo antes de sustituir el anterior.
+Antes de reconstruir una instalación existente, haz copia de seguridad de la base de datos, de `storage/app/private` y de `.env` (conservando tu `APP_KEY`). Añade los volúmenes `../.env:/app/.env:ro` y `../storage/app/private:/app/storage/app/private` al servicio de la aplicación en tu Compose local, y asegúrate de que `.env` en el host sea legible por `www-data` del contenedor (UID/GID 33, p. ej. `sudo chgrp 33 .env && sudo chmod 640 .env`).
+
+Si el contenedor anterior guarda adjuntos en su sistema de archivos, crea `./storage/app/private` y extráelos antes de recrearlo:
+
+* Desde `2.0` (contenedor `passwordmanager`): `docker cp passwordmanager:/var/www/passwordmanager/storage/app/private/. ./storage/app/private/`
+* Desde Compose previo a `3.0` (contenedor `passwordmanager-app`): `docker cp passwordmanager-app:/app/storage/app/private/. ./storage/app/private/`
+
+Para pasar de MariaDB 10.4 a 10.11, haz una copia lógica de la base de datos y prueba su restauración en un volumen nuevo antes de sustituir el anterior.
+
+Si tu instalación anterior usaba la `APP_KEY` pública de la plantilla, el arranque se detendrá para proteger tus datos. Para rotar de forma segura a una clave única:
+
+1. Haz copia de seguridad de la base de datos, de `storage/app/private` y de `.env`.
+2. Configura `APP_PREVIOUS_KEYS` en `.env` con la clave anterior y asigna a `APP_KEY` una clave aleatoria nueva (`base64:$(openssl rand -base64 32)`).
+3. Arranca los contenedores y verifica el descifrado con `docker exec -it passwordmanager-app su -s /bin/bash -c 'php artisan maintenance:encryption:reencrypt --dry-run' www-data`.
+4. Recifra todas las credenciales y adjuntos con `docker exec -it passwordmanager-app su -s /bin/bash -c 'php artisan maintenance:encryption:reencrypt' www-data`.
+5. Elimina `APP_PREVIOUS_KEYS` de `.env` y reinicia los contenedores.
 
 1. Actualizamos el código del proyecto
 
@@ -223,7 +240,7 @@ php artisan user:update {--id=} {--email=} {--name=} {--password=} {--certificat
 
 ### Ayuda!
 
-Pues estaría guay un poco de ayuda para mejorar la traducción a inglés en [`resources/lang/en`](resources/lang/en), así como el [`readme.en.md`](readme.en.md).
+Pues estaría guay un poco de ayuda para mejorar la traducción a inglés en [`resources/lang/en`](resources/lang/en), así como el [`readme.md`](readme.md).
 
 ### Capturas
 

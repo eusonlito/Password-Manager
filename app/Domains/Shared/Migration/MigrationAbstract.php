@@ -2,9 +2,9 @@
 
 namespace App\Domains\Shared\Migration;
 
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Contracts\Database\Query\Expression;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\ColumnDefinition;
 use Illuminate\Database\Schema\ForeignKeyDefinition;
@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\Schema;
 abstract class MigrationAbstract extends Migration
 {
     /**
-     * @var \Illuminate\Database\ConnectionInterface
+     * @var \Illuminate\Database\Connection
      */
-    protected ConnectionInterface $db;
+    protected Connection $db;
 
     /**
      * @var string
@@ -24,14 +24,14 @@ abstract class MigrationAbstract extends Migration
     protected string $driver;
 
     /**
-     * @var \Illuminate\Database\Query\Expression
+     * @var \Illuminate\Contracts\Database\Query\Expression
      */
     protected Expression $onUpdateCurrentTimestamp;
 
     /**
-     * @return \Illuminate\Database\ConnectionInterface
+     * @return \Illuminate\Database\Connection
      */
-    protected function db(): ConnectionInterface
+    protected function db(): Connection
     {
         return $this->db ??= DB::connection();
     }
@@ -87,7 +87,7 @@ abstract class MigrationAbstract extends Migration
     }
 
     /**
-     * @return \Illuminate\Database\Query\Expression
+     * @return \Illuminate\Contracts\Database\Query\Expression
      */
     protected function onUpdateCurrentTimestamp(): Expression
     {

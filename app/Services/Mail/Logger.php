@@ -35,6 +35,6 @@ class Logger
             mkdir($dir, 0o755, true);
         }
 
-        file_put_contents($file, (string)$event->message);
+        file_put_contents($file, $event->message->toString());
     }
 }

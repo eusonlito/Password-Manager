@@ -21,7 +21,9 @@
     </testsuite>
 
     <testsuite name="Unit">
+      <directory suffix=".php">./app/Domains/Maintenance/Test/Unit</directory>
       <directory suffix=".php">./app/Domains/Tag/Test/Unit</directory>
+      <exclude>./app/Domains/Maintenance/Test/Unit/UnitAbstract.php</exclude>
       <exclude>./app/Domains/Tag/Test/Unit/UnitAbstract.php</exclude>
     </testsuite>
   </testsuites>

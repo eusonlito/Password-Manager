@@ -7,7 +7,7 @@ use Illuminate\Http\Middleware\TrustProxies as Middleware;
 class TrustProxies extends Middleware
 {
     /**
-     * @var string|array
+     * @var array<int, string>|string|null
      */
     protected $proxies;
 
@@ -28,7 +28,7 @@ class TrustProxies extends Middleware
     }
 
     /**
-     * @return self
+     * @return void
      */
     protected function setProxies()
     {
@@ -39,7 +39,7 @@ class TrustProxies extends Middleware
     }
 
     /**
-     * @return self
+     * @return void
      */
     protected function setHeaders()
     {
