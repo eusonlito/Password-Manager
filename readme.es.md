@@ -29,11 +29,14 @@ Este proyecto dispone de una extensión para Google Chrome que puedes descargar 
 
 ### Requisitos
 
-La rama `master` utiliza PHP 8.5. La rama `8.1` conserva Laravel 10 para instalaciones antiguas. PHP 8.1 y Laravel 10 han finalizado su soporte de seguridad.
+| Rama | PHP | Laravel | Uso |
+| --- | --- | --- | --- |
+| `master` | 8.5.x | 13.46.0 | Instalaciones nuevas |
+| [`8.1`](https://github.com/eusonlito/Password-Manager/tree/8.1) | 8.1.x | 10.50.5 | Solo instalaciones existentes. PHP 8.1 y Laravel 10 ya no reciben actualizaciones de seguridad. |
 
 - Apache2 (nginx no soporta autenticación con certificado limitado a ciertas rutas)
 - PHP 8.5.x (php-curl php-imagick php-mbstring php-mysql php-zip)
-- MySQL 8.0
+- MySQL 8 para instalaciones locales, MariaDB 10.11 con Docker Compose
 - ImageMagick
 
 Si la versión por defecto de tu servidor es distinta de PHP 8.5 siempre debes usar el prefijo de versión, tanto para `composer` como para `artisan`, por ejemplo:

@@ -29,11 +29,14 @@ This project has an extension for Google Chrome that you can download at https:/
 
 ### Requirements
 
-The `master` branch runs on PHP 8.5. The `8.1` branch retains Laravel 10 for legacy installations. PHP 8.1 and Laravel 10 have reached end of security support.
+| Branch | PHP | Laravel | Use |
+| --- | --- | --- | --- |
+| `master` | 8.5.x | 13.46.0 | New installations |
+| [`8.1`](https://github.com/eusonlito/Password-Manager/tree/8.1) | 8.1.x | 10.50.5 | Existing installations only. PHP 8.1 and Laravel 10 are out of security support. |
 
 - Apache2 (nginx does not support authentication with certificate limited to certain routes)
 - PHP 8.5.x (php-curl php-imagick php-mbstring php-mysql php-zip)
-- MySQL 8.0
+- MySQL 8 for local installations, MariaDB 10.11 with Docker Compose
 - ImageMagick
 
 If the default version of your server is different from PHP 8.5 you must use the binary prefix to execute `composer` and `artisan`, for example:
