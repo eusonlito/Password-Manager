@@ -45,7 +45,7 @@ recover_legacy_env() {
         env_sudo sed -i 's/^DB_HOST=mariadb$/DB_HOST=passwordmanager-mariadb/' "$tmp_env"
     fi
 
-    env_set_permissions "$tmp_env"
+    env_set_permissions "$tmp_env" .env
     mv -n "$tmp_env" .env
 
     echo ""
@@ -78,7 +78,7 @@ create_fresh_env() {
 
     mv "${tmp_env}.out" "$tmp_env"
     env_validate_app_key "$tmp_env"
-    env_set_permissions "$tmp_env"
+    env_set_permissions "$tmp_env" .env
     mv -n "$tmp_env" .env
 
     echo ""

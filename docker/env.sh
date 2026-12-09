@@ -95,13 +95,14 @@ env_generate_app_key() {
 
 env_set_permissions() {
     local env_file="$1"
+    local display_name="${2:-$env_file}"
     local owner="${SUDO_USER:-$(id -un)}"
 
     if env_sudo chown "${owner}:33" "$env_file" >/dev/null 2>&1; then
         env_sudo chmod 640 "$env_file"
     else
         chmod 600 "$env_file"
-        echo "WARNING: Could not assign group 33 (www-data) to ${env_file}. Ensure UID/GID 33 can read it inside the container (e.g. sudo chgrp 33 ${env_file} && sudo chmod 640 ${env_file})." >&2
+        echo "WARNING: Could not assign group 33 (www-data) to ${display_name}. Ensure UID/GID 33 can read it inside the container (e.g. sudo chgrp 33 ${display_name} && sudo chmod 640 ${display_name})." >&2
     fi
 }
 

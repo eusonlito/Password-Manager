@@ -19,6 +19,8 @@ RUN docker-php-ext-enable imagick
 
 COPY ./docker/php.ini /usr/local/etc/php/
 
+COPY ./docker/my.cnf /etc/mysql/conf.d/99-docker-client.cnf
+
 COPY ./docker/crontab /etc/cron.d/crontab
 
 RUN crontab -u www-data /etc/cron.d/crontab
