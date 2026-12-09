@@ -1,8 +1,6 @@
-version: "3.9"
-
 services:
     passwordmanager-mariadb:
-        image: mariadb:10.4
+        image: mariadb:10.11
         container_name: passwordmanager-mariadb
         restart: always
         volumes:
@@ -18,7 +16,7 @@ services:
         networks:
             - passwordmanager-network
         healthcheck:
-            test: mysqladmin ping -h localhost --password=root
+            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
             interval: 15s
             retries: 15
 
@@ -33,6 +31,8 @@ services:
             context: ..
             dockerfile: ./docker/Dockerfile
         volumes:
+            - ../.env:/app/.env:ro
+            - ../storage/app/private:/app/storage/app/private
             - ./../public/storage:/app/public/storage
         ports:
             - "8080:80"

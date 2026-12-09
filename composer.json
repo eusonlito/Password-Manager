@@ -1,40 +1,41 @@
 {
     "name": "eusonlito/password-manager",
     "type": "project",
-    "description": "Self-hosted Password Manager based on Laravel 10 + PHP 8 + MySQL 8. Gestor de Contraseñas basado en Laravel 10 + PHP 8 + MySQL 8.",
+    "description": "Self-hosted Password Manager based on Laravel 13 + PHP 8.5 + MySQL 8. Gestor de Contraseñas basado en Laravel 13 + PHP 8.5 + MySQL 8.",
     "license": "MIT",
     "require": {
-        "php": "^8.1",
-        "bacon/bacon-qr-code": "main-dev",
-        "doctrine/dbal": "^3.0",
+        "php": "~8.5.0",
+        "bacon/bacon-qr-code": "^3.0",
         "eusonlito/disposable-email-validator": "^0.1",
         "eusonlito/laravel-meta": "^3.3",
         "eusonlito/laravel-packer": "^3.0",
-        "laravel/framework": "^10.0",
+        "laravel/framework": "^13.0",
         "laravel/helpers": "^1.2",
-        "pragmarx/google2fa-qrcode": "master-dev",
-        "predis/predis": "^2.0",
+        "pragmarx/google2fa-qrcode": "^4.0",
+        "predis/predis": "^3.0",
         "sentry/sentry-laravel": "^4.1"
     },
     "require-dev": {
-        "barryvdh/laravel-debugbar": "^3.2",
+        "fruitcake/laravel-debugbar": "^4.0",
         "brianium/paratest": "^7.1",
         "fakerphp/faker": "^1.13",
         "friendsofphp/php-cs-fixer": "^3.9",
-        "larastan/larastan": "^2.0",
+        "larastan/larastan": "^3.0",
         "laravel/pint": "^1.0",
         "mockery/mockery": "^1.4.2",
-        "nunomaduro/collision": "^7.0",
+        "nunomaduro/collision": "^8.0",
         "nunomaduro/phpinsights": "^2.8",
-        "phpstan/phpstan": "^1.4",
-        "phpunit/phpunit": "^10.0",
-        "psalm/plugin-laravel": "^2.7",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^13.0",
+        "psalm/plugin-laravel": "^4.0",
         "spatie/laravel-ignition": "^2.0",
-        "vimeo/psalm": "^5.6"
+        "vimeo/psalm": "^7.0"
     },
     "config": {
         "optimize-autoloader": true,
-        "platform-check": false,
+        "platform": {
+            "php": "8.5.0"
+        },
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {

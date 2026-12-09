@@ -78,8 +78,10 @@ class Preloader
 
         $time = microtime(true);
 
-        foreach ($this->paths as $path) {
-            $this->path(rtrim($this->classMap[$path] ?? $path, '/'));
+        if (function_exists('opcache_get_status') && opcache_get_status(false)) {
+            foreach ($this->paths as $path) {
+                $this->path(rtrim($this->classMap[$path] ?? $path, '/'));
+            }
         }
 
         $this->log['summary'] = sprintf('Preloaded %d classes in %.03f seconds', static::$count, microtime(true) - $time);
@@ -146,7 +148,9 @@ class Preloader
             return;
         }
 
-        require_once $path;
+        if (!opcache_is_script_cached($path) && !opcache_compile_file($path)) {
+            return;
+        }
 
         static::$count++;
 

@@ -3,6 +3,7 @@
 namespace App\Domains\App\Test\Controller;
 
 use Illuminate\Http\UploadedFile;
+use App\Services\Http\Curl\Curl;
 use App\Domains\App\Model\App as Model;
 use App\Domains\Team\Model\Team as TeamModel;
 use App\Domains\User\Model\User as UserModel;
@@ -314,14 +315,18 @@ class Create extends ControllerAbstract
      */
     public function testPostTypeWebsiteSuccess(): void
     {
-        $icon = public_path('storage/app/host/google.es.png');
+        $host = uniqid('website-').'.test';
+        $icon = public_path('storage/app/host/'.$host.'.png');
 
-        if (is_file($icon)) {
-            unlink($icon);
-        }
+        $curl = $this->mock(Curl::class);
+        $curl->shouldIgnoreMissing($curl);
+        $curl->shouldReceive('getBody')->twice()->andReturn(
+            '["https://images.test/logo.png",64,64]',
+            file_get_contents(public_path('build/images/app-type-website.png'))
+        );
 
         $this->postType('website', [
-            'url' => 'https://google.es',
+            'url' => 'https://'.$host,
             'user' => 'user',
             'password' => 'password',
             'recovery' => 'recovery',
@@ -329,6 +334,7 @@ class Create extends ControllerAbstract
         ]);
 
         $this->assertFileExists($icon);
+        unlink($icon);
     }
 
     /**

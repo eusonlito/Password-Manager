@@ -188,7 +188,7 @@ abstract class MigrationAbstract extends Migration
      */
     protected function getTables(): array
     {
-        $tables = $this->db()->getDoctrineSchemaManager()->listTableNames();
+        $tables = Schema::getTableListing(Schema::getCurrentSchemaName(), false);
 
         return array_filter($tables, static fn ($table) => $table !== 'migrations');
     }
@@ -201,6 +201,6 @@ abstract class MigrationAbstract extends Migration
      */
     protected function tableHasIndex(string $table, string $index): bool
     {
-        return $this->db()->getDoctrineSchemaManager()->listTableDetails($table)->hasIndex($index);
+        return Schema::hasIndex($table, $index);
     }
 }

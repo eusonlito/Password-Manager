@@ -1,4 +1,15 @@
 **/.git
+.env
+/bootstrap/cache/*.php
+/public/storage/*
+/storage/logs/*
+/storage/framework/views/*.php
+/storage/framework/sessions/*
+/storage/framework/cache/data/*
+/storage/tmp/*
+/storage/cache/*
+/storage/debugbar/*
+/storage/app/private/*
 **/node_modules
 
 /.phpunit.cache
@@ -12,3 +23,4 @@
 .php-cs-fixer.cache
 
 *.sh
+!docker/init.sh

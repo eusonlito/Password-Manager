@@ -29,19 +29,21 @@ Este proyecto dispone de una extensión para Google Chrome que puedes descargar 
 
 ### Requisitos
 
+La rama `master` utiliza PHP 8.5. La rama `8.1` conserva Laravel 10 para instalaciones antiguas. PHP 8.1 y Laravel 10 han finalizado su soporte de seguridad.
+
 - Apache2 (nginx no soporta autenticación con certificado limitado a ciertas rutas)
-- PHP 8.1 o superior (php-curl php-imagick php-mbstring php-mysql php-zip)
+- PHP 8.5.x (php-curl php-imagick php-mbstring php-mysql php-zip)
 - MySQL 8.0
 - ImageMagick
 
-Si la versión por defecto de tu servidor es inferior a PHP 8.1 siempre debes usar el prefijo de versión, tanto para `composer` como para `artisan`, por ejemplo:
+Si la versión por defecto de tu servidor es distinta de PHP 8.5 siempre debes usar el prefijo de versión, tanto para `composer` como para `artisan`, por ejemplo:
 
 ```bash
-php8.1 ./composer install --no-dev --optimize-autoloader --classmap-authoritative --ansi
+php8.5 ./composer install --no-dev --optimize-autoloader --classmap-authoritative --ansi
 ```
 
 ```bash
-php8.1 artisan key:generate
+php8.5 artisan key:generate
 ```
 
 ### Instalación Local
@@ -60,7 +62,7 @@ git clone https://github.com/eusonlito/Password-Manager.git
 cp .env.example .env
 ```
 
-4. Realizamos la primera instalación (recuerda que siempre usando el binario de PHP 8.1).
+4. Realizamos la primera instalación (recuerda que siempre usando el binario de PHP 8.5).
 
 ```bash
 ./composer install --no-dev --optimize-autoloader --classmap-authoritative --ansi
@@ -155,6 +157,8 @@ cp docker/docker-compose.yml.example docker/docker-compose.yml
 8. Recuerda añadir un servidor web (apache2, nginx, etc...) como proxy para añadir funcionalidades como SSL.
 
 #### Actualización
+
+Antes de reconstruir una instalación existente, conserva el fichero `.env` y su `APP_KEY`. Añade el volumen de solo lectura `../.env:/app/.env:ro` al servicio de la aplicación en tu Compose local. Antes de recrear el contenedor antiguo, guarda una copia de sus adjuntos con `docker cp passwordmanager-app:/app/storage/app/private/. ./storage/app/private/` si tiene adjuntos. Crea antes el directorio de destino y añade también el volumen `../storage/app/private:/app/storage/app/private`. Para pasar de MariaDB 10.4 a 10.11, haz una copia lógica de la base de datos y prueba su restauración en un volumen nuevo antes de sustituir el anterior.
 
 1. Actualizamos el código del proyecto
 

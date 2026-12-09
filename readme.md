@@ -29,19 +29,21 @@ This project has an extension for Google Chrome that you can download at https:/
 
 ### Requirements
 
+The `master` branch runs on PHP 8.5. The `8.1` branch retains Laravel 10 for legacy installations. PHP 8.1 and Laravel 10 have reached end of security support.
+
 - Apache2 (nginx does not support authentication with certificate limited to certain routes)
-- PHP 8.1 or higher (php-curl php-imagick php-mbstring php-mysql php-zip)
+- PHP 8.5.x (php-curl php-imagick php-mbstring php-mysql php-zip)
 - MySQL 8.0
 - ImageMagick
 
-If the default version of your server is lower than PHP 8.1 you must use the binary prefix to execute `composer` and `artisan`, for example:
+If the default version of your server is different from PHP 8.5 you must use the binary prefix to execute `composer` and `artisan`, for example:
 
 ```bash
-php8.1 ./composer install --no-dev --optimize-autoloader --classmap-authoritative --ansi
+php8.5 ./composer install --no-dev --optimize-autoloader --classmap-authoritative --ansi
 ```
 
 ```bash
-php8.1 artisan key:generate
+php8.5 artisan key:generate
 ```
 
 ### Local Installation
@@ -60,7 +62,7 @@ git clone https://github.com/eusonlito/Password-Manager.git
 cp .env.example .env
 ```
 
-4. Install composer dependencies (remember that we always use the PHP 8.1 binary).
+4. Install composer dependencies (remember that we always use the PHP 8.5 binary).
 
 ```bash
 ./composer install --no-dev --optimize-autoloader --classmap-authoritative --ansi
@@ -155,6 +157,8 @@ cp docker/docker-compose.yml.example docker/docker-compose.yml
 8. Remember to add a web server (apache2, nginx, etc...) as a proxy to add features as SSL.
 
 #### Upgrade
+
+Before rebuilding an existing installation, keep the current `.env` and its `APP_KEY`. Add the read-only volume `../.env:/app/.env:ro` to the app service in your local Compose file. If the old container holds attachments, create the destination directory and copy them out with `docker cp passwordmanager-app:/app/storage/app/private/. ./storage/app/private/` before recreating it. Add the volume `../storage/app/private:/app/storage/app/private` as well. To upgrade MariaDB 10.4 to 10.11, make a logical backup and test restoring it into a new volume before replacing the old one.
 
 1. Update the project source
 

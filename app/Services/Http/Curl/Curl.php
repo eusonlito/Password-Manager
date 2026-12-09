@@ -404,8 +404,6 @@ class Curl
     {
         $this->response = $this->cacheGet() ?: $this->sendExec();
 
-        curl_close($this->curl);
-
         if ($this->sendSuccess()) {
             $this->success();
         } else {

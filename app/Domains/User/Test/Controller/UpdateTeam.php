@@ -116,7 +116,7 @@ class UpdateTeam extends ControllerAbstract
             ->assertDontSee('validator.')
             ->assertSee('El campo team ids debe ser un array.');
 
-        $this->post($this->route(null, $this->factoryCreate(Model::class)->id), ['team_ids' => [1]] + $this->action())
+        $this->post($this->route(null, $this->factoryCreate(Model::class)->id), ['team_ids' => [0]] + $this->action())
             ->assertStatus(422)
             ->assertDontSee('validation.')
             ->assertDontSee('validator.')

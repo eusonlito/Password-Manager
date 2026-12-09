@@ -120,7 +120,7 @@ class Download
      */
     protected function downloadImageRequest(string $url): ?string
     {
-        return (new Curl())
+        return app(Curl::class)
             ->setUrl($url)
             ->setTimeOut(5)
             ->setException(false)

@@ -2,7 +2,7 @@
 
 require_once __DIR__.'/vendor/autoload.php';
 
-use App\Domains\Tool\OPcache\Service\Preloader;
+use App\Domains\Maintenance\Service\OPcache\Preloader;
 
 (new Preloader(__DIR__))
     ->paths(
