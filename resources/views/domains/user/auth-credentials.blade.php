@@ -28,6 +28,7 @@
 
     <div class="w-11/12 md:w-8/12 xl:w-2/5 bg-white bg-grey-lightest px-5 py-5 text-center rounded shadow mt-5">
         <form action="{{ route('user.auth.certificate') }}" method="post">
+            @csrf
             <input type="hidden" name="_action" value="authCertificate" />
             <button type="submit" class="btn btn-primary py-3 px-5 whitespace-nowrap">{{ __('user-auth-credentials.certificate') }}</button>
         </form>

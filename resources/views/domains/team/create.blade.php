@@ -12,6 +12,7 @@
 <div class="tab-content">
     <div class="tab-pane active" role="tabpanel">
         <form method="post">
+            @csrf
             <input type="hidden" name="_action" value="create" />
 
             <div class="box p-5 mt-5">

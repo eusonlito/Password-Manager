@@ -162,7 +162,6 @@ return [
     */
 
     'secure' => env('SESSION_SECURE_COOKIE', null),
-    'same_site' => env('SESSION_SAME_SITE', 'lax'),
 
     /*
     |--------------------------------------------------------------------------
@@ -190,6 +189,6 @@ return [
     |
     */
 
-    'same_site' => null,
+    'same_site' => env('SESSION_SAME_SITE', 'lax'),
 
 ];

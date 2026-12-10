@@ -13,6 +13,7 @@
 @if ($type)
 
 <form method="post" autocomplete="off" enctype="multipart/form-data">
+    @csrf
     <input type="hidden" name="_action" value="update" />
     <input type="hidden" name="type" value="{{ $type }}" />
 
@@ -97,6 +98,7 @@
         <div class="modal-content">
             <div class="modal-body p-0">
                 <form action="{{ route('app.delete', $row->id) }}" method="post">
+                    @csrf
                     <input type="hidden" name="_action" value="delete" />
 
                     <div class="p-5 text-center">

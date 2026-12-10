@@ -13,6 +13,7 @@
 </div>
 
 <form method="post">
+    @csrf
     <input type="hidden" name="_action" value="updateTeam" />
 
     <div class="box p-5 mt-5">

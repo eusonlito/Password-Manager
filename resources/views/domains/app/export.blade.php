@@ -3,6 +3,7 @@
 @section ('body')
 
 <form method="post">
+    @csrf
     <input type="hidden" name="_action" value="export" />
 
     <div class="box p-5 text-center">

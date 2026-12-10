@@ -3,6 +3,7 @@
 @section ('content')
 
 <form method="post" autocomplete="off" enctype="multipart/form-data">
+    @csrf
     <input type="hidden" name="_action" value="update" />
 
     <div class="box p-5 mt-5">
@@ -58,6 +59,7 @@
         <div class="modal-content">
             <div class="modal-body p-0">
                 <form action="{{ route('icon.delete', $row->name) }}" method="post">
+                    @csrf
                     <input type="hidden" name="_action" value="delete" />
 
                     <div class="p-5 text-center">

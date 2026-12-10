@@ -3,6 +3,7 @@
 @section ('body')
 
 <form method="post" autocomplete="off" enctype="multipart/form-data">
+    @csrf
     <input type="hidden" name="_action" value="create" />
 
     <div class="box p-5 mt-5">

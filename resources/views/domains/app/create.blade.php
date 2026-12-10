@@ -13,6 +13,7 @@
 @if ($type)
 
 <form method="post" autocomplete="off" enctype="multipart/form-data">
+    @csrf
     <input type="hidden" name="_action" value="create" />
     <input type="hidden" name="type" value="{{ $type }}" />
 

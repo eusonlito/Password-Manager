@@ -10,6 +10,8 @@ use Throwable;
 use Illuminate\Auth\AuthenticationException as AuthenticationExceptionVendor;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Exceptions\OriginMismatchException;
+use Illuminate\Session\TokenMismatchException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 
@@ -62,6 +64,10 @@ class Response
             return __('common.error.method-not-allowed');
         }
 
+        if (static::isExceptionCsrf($e)) {
+            return __('common.error.csrf');
+        }
+
         if ($e instanceof QueryException) {
             return __('common.error.query');
         }
@@ -86,6 +92,10 @@ class Response
 
         if (static::isExceptionAuth($e)) {
             return 401;
+        }
+
+        if (static::isExceptionCsrf($e)) {
+            return 419;
         }
 
         if (method_exists($e, 'getStatusCode')) {
@@ -128,6 +138,10 @@ class Response
             return 'method_not_allowed';
         }
 
+        if (static::isExceptionCsrf($e)) {
+            return 'csrf_error';
+        }
+
         if ($e instanceof NotAllowedException) {
             return 'not_allowed';
         }
@@ -167,6 +181,17 @@ class Response
     {
         return ($e instanceof AuthenticationExceptionVendor)
             || ($e instanceof AuthenticationException);
+    }
+
+    /**
+     * @param \Throwable $e
+     *
+     * @return bool
+     */
+    protected static function isExceptionCsrf(Throwable $e): bool
+    {
+        return ($e instanceof TokenMismatchException)
+            || ($e instanceof OriginMismatchException);
     }
 
     /**

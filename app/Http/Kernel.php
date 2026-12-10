@@ -24,6 +24,7 @@ class Kernel extends KernelVendor
         \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
         \Illuminate\Session\Middleware\StartSession::class,
         \Illuminate\Session\Middleware\AuthenticateSession::class,
+        Middleware\PreventRequestForgery::class,
         Middleware\RequestLogger::class,
         Middleware\Reset::class,
         Middleware\MessagesShareFromSession::class,

@@ -3,6 +3,7 @@
     'copied' => 'Copied!',
     'copy' => 'Copy',
     'error' => [
+        'csrf' => 'Page Expired',
         'method-not-allowed' => 'Method Not Allowed',
         'not-found' => 'Not Found',
         'not-found-model' => 'Not Found',
