@@ -1,4 +1,4 @@
-import tippy, { roundArrow } from 'tippy.js';
+import tippy from 'tippy.js';
 
 (function (cash) {
     'use strict';

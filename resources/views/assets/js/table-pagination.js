@@ -1,13 +1,12 @@
-(function (cash) {
+(function () {
     'use strict';
 
     function icon(name) {
         return '<svg class="feather s-20px"><use xlink:href="' + window.location.origin + '/build/images/feather-sprite.svg#' + name + '" /></svg>';
     }
 
-    function create($table, total, limit) {
+    function create($table) {
         const $paginator = paginator($table);
-        const pages = parseInt((total / limit) + (((total % limit) === 0) ? 0 : 1));
 
         $paginator.insertAdjacentHTML('beforeend', '<li><a href="javascript:;" class="pagination__link" data-table-pagination-navigate="first">' + icon('chevrons-left') + '</a></li>');
         $paginator.insertAdjacentHTML('beforeend', '<li><a href="javascript:;" class="pagination__link" data-table-pagination-navigate="previous">' + icon('chevron-left') + '</a></li>');
@@ -146,7 +145,7 @@
         const limit = parseInt(element.dataset.tablePaginationLimit || 20);
 
         if (total > limit) {
-            create(element, total, limit);
+            create(element);
         }
 
         element.style.display = 'table';

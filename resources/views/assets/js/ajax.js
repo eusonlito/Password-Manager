@@ -26,7 +26,7 @@ window.ajax = function (href, body, callback) {
 
         try {
             data = JSON.parse(text);
-        } catch (err) {
+        } catch {
             return alert(text);
         }
 

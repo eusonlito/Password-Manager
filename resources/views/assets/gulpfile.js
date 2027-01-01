@@ -1,24 +1,21 @@
 'use strict';
 
-const { gulp, src, dest, series, parallel, watch } = require('gulp');
+const { src, dest, series, parallel, watch } = require('gulp');
+const { rm } = require('node:fs/promises');
+const { ESLint } = require('eslint');
+const { losslessCompressPng, compressJpeg } = require('@napi-rs/image');
+const { optimize } = require('svgo');
 const { pipeline } = require('node:stream/promises');
 
 const
     autoprefixer = require('autoprefixer'),
     cleancss = require('gulp-clean-css'),
     concat = require('gulp-concat'),
-    del = require('del'),
-    filesExist = require('files-exist'),
-    jshint = require('gulp-jshint'),
-    merge = require('merge2'),
     mode = require('gulp-mode')({ default: 'production' }),
     postcss = require('gulp-postcss'),
     purgecss = require('gulp-purgecss'),
-    purifycss = require('gulp-purifycss'),
-    replace = require('gulp-replace'),
     rev = require('gulp-rev'),
     sass = require('gulp-sass')(require('sass')),
-    stylish = require('jshint-stylish'),
     tailwindcss = require('tailwindcss'),
     uglify = require('gulp-uglify'),
     webpack = require('webpack-stream'),
@@ -37,7 +34,7 @@ const loadManifest = function(name) {
         files[key] = paths.from[file[0]] + '' + file[1];
     }
 
-    return manifest[name] = filesExist(files);
+    return manifest[name] = files;
 };
 
 const target = './../../../public/build';
@@ -60,24 +57,16 @@ let paths = {
         css: target + '/css/',
         js: target + '/js/',
         images: target + '/images/'
-    },
-
-    directories: {
-        './theme/fonts/**': target + '/fonts/',
-        './theme/images/**': target + '/images/'
     }
 };
 
 const clean = function() {
-    return del(paths.to.build, { force: true });
+    return rm(paths.to.build, { recursive: true, force: true });
 };
 
-const directories = function(cb) {
-    for (let from in paths.directories) {
-        src([from]).pipe(dest(paths.directories[from]));
-    }
-
-    cb();
+const directories = function() {
+    return src('./theme/{fonts,images}/**/*', { base: './theme', encoding: false })
+        .pipe(dest(paths.to.build));
 };
 
 const css = function(cb) {
@@ -106,18 +95,19 @@ const css = function(cb) {
         .pipe(dest(paths.to.css));
 };
 
-const jsLint = function(cb) {
-    const files = loadManifest('js').filter(function(file) {
-        return file.indexOf('/node_modules/') === -1;
-    });
+const jsLint = async function() {
+    const eslint = new ESLint();
+    const results = await eslint.lintFiles(['js/**/*.js']);
+    const formatter = await eslint.loadFormatter('stylish');
+    const report = formatter.format(results);
 
-    if (files.length === 0) {
-        return cb();
+    if (results.some(result => result.errorCount)) {
+        throw new Error(report);
     }
 
-    return src(files)
-        .pipe(jshint())
-        .pipe(jshint.reporter(stylish));
+    if (report) {
+        console.warn(report);
+    }
 };
 
 const js = series(jsLint, function() {
@@ -139,35 +129,49 @@ const js = series(jsLint, function() {
         .pipe(dest(paths.to.js));
 });
 
-const images = async function() {
-    const { default: imagemin, gifsicle, mozjpeg, optipng, svgo } = await import('gulp-imagemin');
+const svgOptions = {
+    multipass: true,
+    plugins: [{
+        name: 'preset-default',
+        params: {
+            overrides: {
+                // Feather symbols are referenced by ID from the HTML, outside this SVG.
+                cleanupIds: false,
+                removeHiddenElems: false,
+                removeEmptyAttrs: false,
+                removeUnknownsAndDefaults: false,
+                removeUselessStrokeAndFill: false,
+                mergeStyles: false,
+                mergePaths: false
+            }
+        }
+    }]
+};
 
-    const plugins = await Promise.all([
-        gifsicle(),
-        mozjpeg({ progressive: true }),
-        optipng(),
-        svgo({
-            plugins: [{
-                name: 'preset-default',
-                params: {
-                    overrides: {
-                        cleanupIDs: false,
-                        removeViewBox: false,
-                        removeEmptyAttrs: false,
-                        removeUnknownsAndDefaults: false,
-                        removeUselessStrokeAndFill: false,
-                        mergeStyles: false,
-                        mergePaths: false
-                    }
+async function* optimizeImages(files) {
+    for await (const file of files) {
+        if (mode.production() && file.isBuffer()) {
+            if (file.extname === '.png') {
+                file.contents = await losslessCompressPng(file.contents);
+            } else if (/^\.jpe?g$/i.test(file.extname)) {
+                file.contents = await compressJpeg(file.contents);
+            } else if (file.extname === '.svg') {
+                // apple-app-store.svg contains PNG data.
+                const svg = file.contents.toString();
+                if (svg.trimStart().startsWith('<')) {
+                    file.contents = Buffer.from(optimize(svg, svgOptions).data);
                 }
-            }]
-        })
-    ]);
+            }
+        }
 
-    // Native optimizers are optional and may be unavailable on some architectures.
+        yield file;
+    }
+}
+
+const images = function() {
     return pipeline(
-        src(paths.from.images + '**/*'),
-        mode.production(imagemin(plugins.filter(Boolean))),
+        src(paths.from.images + '**/*', { encoding: false }),
+        optimizeImages,
         dest(paths.to.images)
     );
 };

@@ -1,4 +1,4 @@
-(function (cash) {
+(function () {
     'use strict';
 
     function cellValue ($td) {

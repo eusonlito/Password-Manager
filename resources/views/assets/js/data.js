@@ -97,7 +97,7 @@
         byQuery(this.dataset.passwordGenerate, {}).value = value;
     });
 
-    cash('[data-disabled]').each(function (e) {
+    cash('[data-disabled]').each(function () {
         cash('input, select, textarea', this).prop('disabled', true);
     });
 })(cash);

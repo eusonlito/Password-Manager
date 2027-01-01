@@ -1,7 +1,7 @@
 (function (cash) {
     'use strict';
 
-    cash('body').on('click', 'a[data-toggle="tab"]', function (key, el) {
+    cash('body').on('click', 'a[data-toggle="tab"]', function () {
         const $this = cash(this);
 
         $this.closest('.nav-tabs').find('a[data-toggle="tab"]').removeClass('active').attr('aria-selected', false);
