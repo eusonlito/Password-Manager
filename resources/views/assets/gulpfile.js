@@ -1,6 +1,7 @@
 'use strict';
 
 const { gulp, src, dest, series, parallel, watch } = require('gulp');
+const { pipeline } = require('node:stream/promises');
 
 const
     autoprefixer = require('autoprefixer'),
@@ -8,7 +9,6 @@ const
     concat = require('gulp-concat'),
     del = require('del'),
     filesExist = require('files-exist'),
-    imagemin = require('gulp-imagemin'),
     jshint = require('gulp-jshint'),
     merge = require('merge2'),
     mode = require('gulp-mode')({ default: 'production' }),
@@ -139,25 +139,37 @@ const js = series(jsLint, function() {
         .pipe(dest(paths.to.js));
 });
 
-const images = function() {
-    return src(paths.from.images + '**/*')
-        .pipe(dest(paths.to.images))
-        .pipe(mode.production(imagemin([
-            imagemin.gifsicle(),
-            imagemin.mozjpeg({ progressive: true }),
-            imagemin.optipng(),
-            imagemin.svgo({
-                plugins: [
-                    { removeViewBox: false },
-                    { removeEmptyAttrs: false },
-                    { removeUnknownsAndDefaults: false },
-                    { removeUselessStrokeAndFill: false },
-                    { mergeStyles: false },
-                    { mergePaths: false }
-                ]
-            })
-        ])))
-        .pipe(dest(paths.to.images));
+const images = async function() {
+    const { default: imagemin, gifsicle, mozjpeg, optipng, svgo } = await import('gulp-imagemin');
+
+    const plugins = await Promise.all([
+        gifsicle(),
+        mozjpeg({ progressive: true }),
+        optipng(),
+        svgo({
+            plugins: [{
+                name: 'preset-default',
+                params: {
+                    overrides: {
+                        cleanupIDs: false,
+                        removeViewBox: false,
+                        removeEmptyAttrs: false,
+                        removeUnknownsAndDefaults: false,
+                        removeUselessStrokeAndFill: false,
+                        mergeStyles: false,
+                        mergePaths: false
+                    }
+                }
+            }]
+        })
+    ]);
+
+    // Native optimizers are optional and may be unavailable on some architectures.
+    return pipeline(
+        src(paths.from.images + '**/*'),
+        mode.production(imagemin(plugins.filter(Boolean))),
+        dest(paths.to.images)
+    );
 };
 
 const version = function() {
