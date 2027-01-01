@@ -15,7 +15,7 @@
         "gulp-clean-css": "^4.3.0",
         "gulp-concat": "^2.6.1",
         "gulp-environments": "^1.0.1",
-        "gulp-imagemin": "^7.1.0",
+        "gulp-imagemin": "^9.2.0",
         "gulp-jshint": "^2.1.0",
         "gulp-mode": "^1.1.0",
         "gulp-postcss": "^9.0.1",
