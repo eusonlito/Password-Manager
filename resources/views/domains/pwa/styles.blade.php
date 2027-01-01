@@ -1,5 +1,16 @@
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300&display=swap');
+<style nonce="{{ $nonce }}">
+@font-face {
+    font-family: Roboto;
+    src: url('{{ request()->getBasePath() }}/build/fonts/roboto/Roboto-Light.ttf') format('truetype');
+    font-weight: 300;
+    font-display: swap;
+}
+
+.pwdmngr-modal__clipboard {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+}
 
 /* Reset */
 
@@ -324,6 +335,18 @@ ul.pwdmngr-modal__list {
 
 .pwdmngr-modal__list-option > svg {
     pointer-events: none;
+}
+
+button.pwdmngr-modal__list-option {
+    background: transparent;
+    border: 0;
+    min-height: 44px;
+    padding: 0;
+    color: inherit;
+}
+
+.pwdmngr-modal__error {
+    overflow-wrap: anywhere;
 }
 
 .pwdmngr-modal__preloader,
