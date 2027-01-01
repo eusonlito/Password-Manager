@@ -28,7 +28,7 @@
         "jshint": "^2.13.6",
         "jshint-stylish": "^2.2.1",
         "litepicker": "^2.0.12",
-        "lodash.template": "^4.5.0",
+        "lodash.template": "^4.18.1",
         "mem": "^9.0.2",
         "merge2": "^1.4.1",
         "nth-check": "^2.1.1",
